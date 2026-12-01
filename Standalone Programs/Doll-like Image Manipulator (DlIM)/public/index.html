@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doll-like Image Manipulator - v1.0</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="ambient-band ambient-a"></div>
+  <div class="ambient-band ambient-b"></div>
+
+  <div id="dropOverlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <strong id="dropOverlayTitle">Drop PNG or WebP pictures</strong>
+      <p id="dropOverlayText">Release to add them.</p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1>Doll-like Image Manipulator - v1.0</h1>
+        <p>Layer a base picture with parts for expressions, clothes, and equipment</p>
+      </div>
+      <nav id="stepper" class="stepper" aria-label="Steps"></nav>
+      <div class="toolbar-group">
+        <button id="btnStartOver" type="button">Start Over</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <button id="btnHelp" class="help-launch" type="button">Help</button>
+      <section id="stepSelect" class="step-panel active" data-step="select">
+        <div class="panel-copy">
+          <h2>Choose the Base and the Parts</h2>
+          <p>The Base is the standard frame. Parts are layered on it. Group Parts into categories, and turn Exclusive on when only one of them should show at a time, such as a facial expression.</p>
+        </div>
+        <div class="select-layout">
+          <div class="select-col">
+            <div id="baseDrop" class="base-card">
+              <div id="baseCard"></div>
+            </div>
+            <div id="partsDrop" class="drop-zone">
+              <div class="drop-zone-inner">
+                <strong>Drop Part pictures here</strong>
+                <span>PNG or WebP. Drop here for the default category, or drop on a category card.</span>
+                <button id="btnPickParts" class="accent" type="button">Choose Parts</button>
+                <span id="partCount" class="muted">0 parts</span>
+              </div>
+            </div>
+          </div>
+          <aside class="stack-panel">
+            <div class="card-head">
+              <h3>Part categories</h3>
+              <button id="btnAddCategory" type="button">New category</button>
+            </div>
+            <p class="muted tiny">Parts that are left ungrouped stay in the default category. That category can be renamed, and it cannot be deleted. Exclusive shows one part at a time.</p>
+            <div id="categoryList" class="category-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="stepBuild" class="step-panel" data-step="build">
+        <div class="panel-copy">
+          <h2>Build the Doll</h2>
+          <p>Choose which Parts are shown, stack them above or below the Base, then move, resize, and rotate them. Save the setup to load it later, and Create Pic to write the merged picture.</p>
+        </div>
+        <div class="build-layout">
+          <aside class="stack-panel">
+            <div class="card-head">
+              <h3>Show</h3>
+            </div>
+            <div id="categoryPanel" class="category-list"></div>
+          </aside>
+          <div class="canvas-card">
+            <div class="canvas-toolbar">
+              <button id="btnFit" type="button">Fit</button>
+              <button id="btnUndo" type="button">Undo</button>
+              <button id="btnRedo" type="button">Redo</button>
+              <div class="metric-group">
+                <button id="btnZoomOut" type="button" title="Zoom out">-</button>
+                <label class="metric-field">Zoom:
+                  <input id="zoomInput" type="text" inputmode="decimal" value="100" aria-label="Zoom percent">
+                  <span>%</span>
+                </label>
+                <button id="btnZoomIn" type="button" title="Zoom in">+</button>
+              </div>
+              <span id="frameReadout" class="muted">No Base</span>
+            </div>
+            <div class="canvas-host checker">
+              <canvas id="buildCanvas" tabindex="0"></canvas>
+            </div>
+          </div>
+          <aside class="stack-panel">
+            <h3>Layers</h3>
+            <p class="muted tiny">Drag a row to change the order. Pictures lower in the list are drawn on top. Hidden Parts keep their place until they are shown again.</p>
+            <ul id="layerList" class="file-list layers"></ul>
+            <p id="hiddenNote" class="muted tiny"></p>
+            <h3>Selected picture</h3>
+            <p id="selName" class="sel-name">None</p>
+            <fieldset id="transformFields" disabled>
+              <div class="nudge-block">
+                <label class="stack-field">X
+                  <input id="offsetX" type="number" step="1" value="0">
+                </label>
+                <label class="stack-field">Y
+                  <input id="offsetY" type="number" step="1" value="0">
+                </label>
+                <label class="stack-field">Size %
+                  <input id="scaleRange" type="range" min="10" max="800" step="1" value="100">
+                </label>
+                <label class="stack-field">
+                  <input id="scaleNum" type="number" min="10" max="800" step="1" value="100">
+                </label>
+                <label class="stack-field">Rotation
+                  <input id="rotRange" type="range" min="-180" max="180" step="1" value="0">
+                </label>
+                <label class="stack-field">Degrees
+                  <input id="rotNum" type="number" step="1" value="0">
+                </label>
+                <label class="stack-field">Opacity %
+                  <input id="opacityRange" type="range" min="0" max="100" step="1" value="100">
+                  <input id="opacityNum" type="number" min="0" max="100" step="1" value="100">
+                </label>
+                <label class="inline-check"><input id="opacityApply" type="checkbox">Apply Opacity to finished work</label>
+                <p class="muted tiny">The canvas always uses this percentage. Create Pic uses it only when the box is checked.</p>
+                <div class="nudge-pad">
+                  <button type="button" data-nudge="0,-1">Up</button>
+                  <button type="button" data-nudge="-1,0">Left</button>
+                  <button type="button" data-nudge="1,0">Right</button>
+                  <button type="button" data-nudge="0,1">Down</button>
+                </div>
+                <div id="dragModeRow" class="hidden">
+                  <span class="muted tiny">Drag moves</span>
+                  <div class="color-row">
+                    <button id="btnDragPart" type="button" class="active">Part</button>
+                    <button id="btnDragCategory" type="button">Category</button>
+                  </div>
+                </div>
+                <p id="editHint" class="muted tiny">Drag moves this part. Corners resize it. The top handle rotates it.</p>
+                <div class="toolbar-row">
+                  <button id="btnResetOne" type="button">Reset picture</button>
+                  <button id="btnResetAll" type="button">Reset all</button>
+                </div>
+              </div>
+            </fieldset>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <p id="statusText" class="muted">Choose a Base picture. Open Build if you want to load a saved setup.</p>
+      <div class="nav-actions">
+        <button id="btnSaveSetup" type="button" class="hidden">Save Setup</button>
+        <button id="btnLoad" type="button" class="hidden">Load Setup</button>
+        <button id="btnCreate" class="accent hidden" type="button">Create Pic</button>
+        <button id="btnBack" type="button" disabled>Back</button>
+        <button id="btnNext" class="accent" type="button" disabled>Next</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="helpPop" class="help-pop hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="helpTitle">
+    <div class="help-card">
+      <div class="help-card-head">
+        <h2 id="helpTitle">Help</h2>
+        <button id="btnHelpClose" type="button">Close</button>
+      </div>
+      <div class="help-body">
+        <p>Drag the selected picture to move it, including where a later picture covers it. A drag that starts outside it selects and moves the top picture under the pointer.</p>
+        <p>Drag a corner to resize. Drag the handle above the picture to rotate. Hold Shift while dragging that handle to snap to 15 degrees.</p>
+        <p>Hold Alt and scroll to rotate by 5 degrees, or by 15 with Shift. Hold Ctrl and scroll to resize by 5%, or by 10% with Shift. Hold Ctrl and Alt and scroll to change Opacity by 5%, or by 10% with Shift.</p>
+        <p>Drag empty space to pan. The mouse wheel zooms.</p>
+        <p>The Opacity slider fades the selected picture while you line it up. Check Apply Opacity to finished work when Create Pic should keep that fade.</p>
+        <p>The orange frame is the saved picture and matches the Base file's width and height. Pixels outside it are dimmed and are not written.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="loading" class="loading hidden"><span>Working…</span></div>
+
+  <script src="./model.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

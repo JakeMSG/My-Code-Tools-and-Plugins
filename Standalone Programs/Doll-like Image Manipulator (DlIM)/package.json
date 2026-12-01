@@ -1,0 +1,18 @@
+{
+  "name": "doll-like-image-manipulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Layer a base picture with interchangeable parts into one picture",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "dependencies": {
+    "@jsquash/webp": "^1.5.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

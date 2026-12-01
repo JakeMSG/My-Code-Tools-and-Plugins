@@ -1,0 +1,378 @@
+Doll-like Image Manipulator - v1.0
+How to use
+
+This program stacks PNG and WebP pictures into one Doll picture.
+One picture is the Base. The others are Parts: expressions, clothes,
+equipment, or anything else you want to layer on that character.
+
+The Base file's width and height are the saved picture. Parts can sit
+above or below the Base. Parts are grouped into categories. A category
+can be Exclusive, so only one of its Parts is shown at a time. That is
+the switch for facial expressions, or for one item in a hand.
+
+Pictures start at alignment 0, 0, size 100%, and rotation 0. That draws
+each file as it is, lined up with the Base frame. You can then move,
+resize, and rotate them. The original files are not changed.
+
+A saved picture keeps transparency. The checkerboard you see is only
+the preview. WebP files written here are lossless, so edges stay exact.
+
+
+==================================================
+Starting the program
+==================================================
+
+- Double-click "Doll-like Image Manipulator - v1.0.bat" in this folder.
+- The first launch needs internet. It checks for Node.js 18+. If this PC
+  does not have it, a portable Node.js is downloaded into runtime\node.
+- After Node.js is ready, missing program files are downloaded into
+  node_modules (Electron and the picture libraries), then the desktop
+  window opens.
+- Later launches skip those downloads if the files are already there.
+- If a first launch failed, delete the node_modules folder (you can keep
+  runtime) and run the .bat again.
+- The window title is: Doll-like Image Manipulator - v1.0
+
+You can also run "npm install" then "npm start" if you already have
+Node.js 18+ and want to skip the launcher.
+
+
+==================================================
+Steps
+==================================================
+
+The top bar is always available. Click a step to move between them,
+or use Back / Next.
+
+  1. Select - choose the Base and the Parts, and group the Parts
+  2. Build  - show, stack, move, and save the Doll
+
+Next on Select asks for a Base first. Build can be opened before that,
+so you can Load a setup without choosing pictures again. "Start Over"
+clears the Base, Parts, categories, and positions in this session.
+Files already saved are not deleted.
+
+
+==================================================
+What the pictures are
+==================================================
+
+Base
+- One picture. Its width and height are the orange frame on Build.
+- That frame does not move when you drag the Base. Dragging moves the
+  picture inside the frame. Pixels outside the frame are dimmed, and
+  they are not written when you Create Pic.
+- To leave room for a sword or a coat that sticks out, use a Base that
+  already has that empty margin.
+
+Parts
+- Any number of PNG or WebP pictures. Both formats can be mixed.
+- The same file can be added more than once.
+- New Parts go into the default category, unless you drop them on
+  another category card.
+
+Categories
+- The default category holds every Part you have not grouped. It can
+  be renamed. It cannot be deleted.
+- "New category" adds another group, such as "Facial Expressions" or
+  "Left Hand".
+- Drag a Part onto a category, or use its Category menu, to move it.
+  Dropping pictures on a category card adds them there.
+- Exclusive, when the switch is on, means only one Part from that
+  category is shown at a time. When the switch is off, any number of
+  them can be shown together.
+- If you turn Exclusive on while several Parts are shown, the first
+  one in the list stays and the others are hidden.
+- If you remove the shown Part from an Exclusive category, or move it
+  into another category, the first Part still in that category is shown.
+
+
+==================================================
+Step 1 - Select
+==================================================
+
+Choose the Base and the Parts. Only .png and .webp are accepted.
+
+Ways to add files:
+- Click "Choose Base" or "Choose Parts".
+- Drag and drop pictures onto the window.
+- A drop on the Base area sets the Base. If several files are dropped
+  there, the first is the Base and the rest are Parts in the default
+  category.
+- A drop on a category card adds those Parts to that category.
+- A drop on the Parts area, or anywhere else, adds Parts to the default
+  category. If you do not have a Base yet, the first file becomes the
+  Base.
+
+The Base card shows the file name and pixel size. Replace Base keeps
+the Parts and gives the new Base a fresh alignment of 0, 0. Remove Base
+asks first. Parts stay loaded, but Build cannot save until a Base is
+chosen again.
+
+Each category card has:
+- A name. An empty name is put back to Default, or to Category.
+- The Exclusive switch.
+- The Parts in that group, with a size and a Category menu.
+- Drop pictures on the card to add them to that category. Drag a Part
+  onto a card, or use its Category menu, to move it. An empty card
+  says "No parts yet. Drop pictures here."
+- Remove on a Part. Delete on a category you added. Deleting a
+  category moves its Parts back to the default category. You are asked
+  first when that category is not empty.
+
+Next opens Build.
+
+
+==================================================
+Step 2 - Build
+==================================================
+
+The orange frame is the picture that Create Pic writes. The readout
+beside Zoom is its width and height, which are the Base file's size.
+Faint boxes show each picture's bounds. The bright box and handles
+belong to the selected picture.
+
+Fit frames the orange rectangle. Mouse wheel zooms toward the pointer.
+The Zoom field is a percentage from 5 to 3200. Type a number and press
+Enter. Zoom - and Zoom + change it by 10. Drag empty space to pan.
+Space, middle mouse, or right-drag also pans.
+
+Dropping pictures on this step adds them as Parts in the default
+category. If there is no Base yet, the first picture becomes the Base.
+
+
+--------------------------------------------------
+Showing Parts
+--------------------------------------------------
+
+The Show list is one block per category.
+
+- Exclusive categories use a choice list. Pick one Part, or None.
+  Switching Parts keeps that category in the same layer, so a new
+  expression stays where the old one was stacked.
+- Other categories use a check on each Part.
+- Hidden Parts leave the Layers list. Their layer place is remembered.
+- "Use category offset" is optional. Turn it on when every Part in
+  that category should share an extra position, size, and rotation.
+  The fields start at 0, 0, 100%, and 0 degrees. Turn it off to ignore
+  those numbers without losing them. Reset category puts them back.
+
+
+--------------------------------------------------
+Layers
+--------------------------------------------------
+
+The Layers list is the Base plus every Part that is currently shown.
+
+- Click a row to select that picture.
+- Drag a row to change the order. Pictures lower in the list are
+  drawn on top. The Base can sit under the Parts or over them.
+- The grip at the left of a row shows that the row can be dragged.
+
+
+--------------------------------------------------
+Move, size, and rotation
+--------------------------------------------------
+
+Select a picture in the list, or click it on the canvas.
+
+- X and Y are pixels from the top-left of the saved picture. 0, 0
+  with size 100% and rotation 0 draws the file as it is.
+- Size is one percentage for width and height together, from 10 to
+  800. The picture grows or shrinks around its center, so changing
+  the size does not slide it.
+- Rotation is in whole degrees, around that same center.
+- Drag the selected picture to move it. That includes places where a
+  picture drawn later covers it, so a lower picture can still be moved
+  after you select it in the list.
+- A drag that starts outside the selected picture selects and moves
+  the top picture under the pointer.
+- Drag a corner handle to resize. Drag the round handle above the
+  picture to rotate it. Hold Shift while rotating to snap to 15
+  degrees.
+- Hold Alt and scroll the mouse wheel over the picture to rotate the
+  selected picture by 5 degrees. Hold Shift as well for 15 degrees.
+- Hold Ctrl and Alt and scroll over the picture to change Opacity by
+  5%. Hold Shift as well for 10%. This changes the selected picture,
+  including the Base.
+- Type X, Y, Size, Degrees, or Opacity. A Size, Degrees, or Opacity
+  slider does the same.
+- Opacity runs from 0 to 100 and starts at 100. It fades the selected
+  picture on the canvas, including the Base. Use it to see the picture
+  underneath while you line a Part up. The faint box stays, so the
+  picture can still be grabbed when it is nearly clear.
+- "Apply Opacity to finished work" is under that slider. It starts
+  unchecked. Unchecked, Create Pic draws that picture at 100%. Checked,
+  Create Pic uses the slider percentage. Each picture has its own
+  slider and its own check.
+- Up, Left, Right, and Down nudge by 1 pixel. Hold Shift while
+  clicking them, or hold Shift with the arrow keys, for 10 pixels.
+- Reset picture puts the selected picture back to 0, 0, 100%, and 0.
+  Opacity returns to 100%, and Apply Opacity to finished work turns
+  off. It does not clear a category offset.
+- Reset all does that for every picture, and puts every category
+  offset back to 0, 0, 100%, and 0 degrees. Opacity returns to 100%,
+  and Apply Opacity to finished work turns off. Shown Parts, Exclusive
+  switches, and the layer order stay. You are asked first.
+
+Undo and Redo cover moves, sizes, rotations, opacity, category
+offsets, which Parts are shown, and layer order. They do not undo
+adding, removing, or regrouping pictures, or the Exclusive switch.
+Ctrl+Z undoes. Ctrl+Y, or Ctrl+Shift+Z, redoes.
+
+
+--------------------------------------------------
+Category offset
+--------------------------------------------------
+
+Turn on "Use category offset" when a whole group should move, scale,
+or turn together. A left-hand category can share one position, while
+each weapon still has its own adjustment.
+
+- Category X and Y are added to each Part in that category.
+- Category size multiplies each Part's own size. 200% draws every
+  Part in the group at twice that Part's size. Each Part still scales
+  around its own center. They are not pushed apart.
+- Category rotation is added to each Part's own rotation, in degrees,
+  around that Part's own center. The Parts are not spun around the
+  Base as a group.
+- With the offset on, "Drag moves" can be Part or Category.
+  Part moves, resizes, and rotates that one picture.
+  Category moves the shared X and Y. The corner handle changes the
+  shared size, and the top handle changes the shared rotation.
+- Arrow keys, [ ], Ctrl + mouse wheel, Alt + mouse wheel, and , / .
+  follow that same choice. [ and ] change size by 1%. Hold Shift for
+  10%. Ctrl + mouse wheel changes size by 5%, or by 10% with Shift.
+  Alt + mouse wheel rotates by 5 degrees, or by 15 with Shift.
+  Ctrl + Alt + mouse wheel changes Opacity by 5%, or by 10% with
+  Shift. Opacity belongs to the selected picture.
+  , and . rotate by 1 degree. Hold Shift for 15 degrees. Hold Shift
+  while dragging the top handle to snap that rotation to 15 degrees.
+
+
+--------------------------------------------------
+Save Setup
+--------------------------------------------------
+
+"Save Setup" writes a .dlim file. It remembers the Base, the Parts,
+the categories, Exclusive, what is shown, the layer order, and every
+position, size, rotation, and opacity. It also remembers whether
+Apply Opacity to finished work is checked. It stores the picture
+paths. It does not copy the pictures into the file.
+
+The suggested name is the Base name plus _Doll, then the name of each
+Exclusive Part that is currently shown.
+Example: Stand_C01.png with Smile.png shown becomes
+Stand_C01_Doll_Smile.dlim.
+You can change the folder and the file name. If the file already
+exists, you are asked before it is replaced. Explorer opens on the
+saved file.
+
+
+--------------------------------------------------
+Load Setup
+--------------------------------------------------
+
+"Load Setup" is on the Build step. If a Doll is already open, you are
+asked before it is replaced.
+
+Each picture is opened from the path saved in the file. If that path
+is missing, the program looks for the same file name in the setup's
+folder.
+Example: the setup says E:\old\Smile.png, and Smile.png now sits next
+to the .dlim file. Load uses that copy.
+
+If the Base cannot be found, nothing is changed. If a Part cannot be
+found, the rest of the setup still loads and you are told which file
+was missing. You can then go back to Select and add a replacement.
+
+
+--------------------------------------------------
+Create Pic
+--------------------------------------------------
+
+"Create Pic" merges the pictures that are shown, in the current layer
+order, and writes one new file. The Base and Parts are not overwritten.
+
+The new picture is the Base file's width and height. Anything outside
+the orange frame is left out. Transparency in the sources stays
+transparency. The checkerboard is not written.
+
+The Opacity slider is a guide while you build. Create Pic keeps a
+picture at 100% unless Apply Opacity to finished work is checked for
+that picture. A checked picture is written at its slider percentage.
+
+A PNG Base suggests a PNG. A WebP Base suggests a WebP. You can change
+that in the save window. WebP files written here are lossless.
+
+The suggested name matches Save Setup, with the picture's extension.
+Example: Stand_C01.png with Smile.png shown becomes
+Stand_C01_Doll_Smile.png.
+Change the name for each expression if you do not want to replace the
+previous file. Every picture from the same Base has the same width and
+height, so those expressions line up.
+
+If the file already exists, you are asked before it is replaced.
+Explorer opens on the saved file. The limit is 120 million pixels.
+
+
+==================================================
+Keyboard and mouse
+==================================================
+
+Select
+- Choose Base, Choose Parts, or drop PNG or WebP pictures
+- Drop pictures on a category card to add them there
+- Drag a Part onto a category, or use its Category menu
+- Exclusive switch: one Part at a time, or any number together
+- New category, Delete, Remove
+
+Build
+- Click a Layers row, or click a picture: select it
+- Drag the selected picture: move it, including under a picture drawn
+  on top
+- Drag outside that picture: select and move the top picture under
+  the pointer
+- Drag a corner: resize. Drag the top handle: rotate
+- Shift while rotating: snap to 15 degrees
+- Drag a Layers row: lower in the list is drawn on top
+- Arrow keys: nudge 1px (Shift: 10px)
+- [ / ]: size -1% / +1% (Shift: 10%)
+- , / .: rotate -1 degree / +1 degree (Shift: 15 degrees). With
+  Drag moves set to Category, this turns the category offset
+- Alt + mouse wheel: rotate 5 degrees (Shift: 15 degrees). With
+  Drag moves set to Category, this turns the category offset
+- Ctrl + Alt + mouse wheel: opacity 5% (Shift: 10%)
+- Ctrl + mouse wheel: resize (Shift: a larger step)
+- Drag moves Part or Category, when a category offset is on
+- Opacity slider: 0 to 100 for the selected picture, including Base
+- Apply Opacity to finished work: keep that percentage in Create Pic
+- Help: opens the canvas instructions. Escape or Close dismisses it
+- Drag empty space / mouse wheel: pan / zoom
+- Space, middle mouse, or right-drag: pan
+- F: fit the frame
+- Escape: clear the selection
+- Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo
+- Save Setup, Load Setup, Create Pic
+
+Anywhere
+- Start Over: reset the whole session after confirm
+
+
+==================================================
+Files in this folder
+==================================================
+
+- Doll-like Image Manipulator - v1.0.bat   launcher
+- HowToUse.txt                              this file
+- package.json                              Node / Electron package
+- tools\ensure-runtime.ps1                  first-launch Node.js + files
+- electron\                                 desktop window and dialogs
+- public\                                   the program UI
+- src\pngio.js                              PNG read / write
+- src\webp.js                               WebP read / write
+
+Created on first launch (not required when sharing the program):
+
+- node_modules\     downloaded program libraries
+- runtime\          portable Node.js, only if this PC lacked Node.js 18+
