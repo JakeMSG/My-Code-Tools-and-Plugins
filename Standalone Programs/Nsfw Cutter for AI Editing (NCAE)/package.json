@@ -1,0 +1,20 @@
+{
+  "name": "nsfw-cutter-for-ai-editing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cut regions out of a picture for cloud AI editing, then put those regions back",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "test": "node test/cuts.test.js"
+  },
+  "dependencies": {
+    "@jsquash/webp": "^1.5.0",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

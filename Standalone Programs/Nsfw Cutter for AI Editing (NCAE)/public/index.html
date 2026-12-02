@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nsfw Cutter for AI Editing - v1.0</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="ambient-band ambient-a"></div>
+  <div class="ambient-band ambient-b"></div>
+
+  <div id="dropOverlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <strong id="dropOverlayTitle">Drop a picture</strong>
+      <p id="dropOverlayText">Release to open it.</p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1>Nsfw Cutter for AI Editing - v1.0</h1>
+        <p>Cut regions out, edit the rest elsewhere, then put the cut regions back</p>
+      </div>
+      <nav id="stepper" class="stepper" aria-label="Steps"></nav>
+      <div class="toolbar-group">
+        <button id="btnStartOver" type="button">Start Over</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section id="stepChoose" class="step-panel active" data-step="choose">
+        <div class="panel-copy">
+          <h2>Choose a picture</h2>
+          <p>Pick one <strong>.png</strong>, <strong>.jpg</strong>, <strong>.jpeg</strong>, or <strong>.webp</strong> picture. You can also drop it on the window. The original file is not changed.</p>
+        </div>
+        <div class="select-layout">
+          <div id="sourceDropZone" class="drop-zone">
+            <div class="drop-zone-inner">
+              <strong>Drop a picture here</strong>
+              <span>or</span>
+              <button id="btnPick" class="accent" type="button">Choose picture</button>
+            </div>
+          </div>
+          <aside class="file-list-card">
+            <div class="card-head">
+              <h3>Picture</h3>
+              <span id="sourceMeta" class="muted">None</span>
+            </div>
+            <div id="sourceCard" class="source-empty">No picture yet.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="stepCut" class="step-panel" data-step="cut">
+        <div class="panel-copy">
+          <h2>Cut NSFW regions</h2>
+          <p>Each rectangle, oval, or brush shape becomes its own cut. The picture inside a cut is faded. That fade is only a preview. The saved file removes those pixels completely.</p>
+        </div>
+        <div class="stage-layout">
+          <div class="canvas-card">
+            <div class="canvas-toolbar">
+              <button id="btnCutFit" type="button">Fit</button>
+              <span id="zoomLabel" class="pill">100%</span>
+              <div id="brushControls" class="metric-group">
+                <button id="btnBrushDown" type="button" title="Smaller brush">-</button>
+                <label class="metric-field">Brush size:
+                  <input id="brushInput" type="text" inputmode="numeric" value="48" aria-label="Brush size in pixels" autocomplete="off">
+                </label>
+                <button id="btnBrushUp" type="button" title="Larger brush">+</button>
+              </div>
+              <label class="inline-field">Cut opacity
+                <input id="opacityRange" type="range" min="10" max="80" value="40">
+              </label>
+              <span id="cutReadout" class="muted">x 0, y 0</span>
+            </div>
+            <div id="brushBanner" class="brush-banner hidden">
+              <span id="brushBannerText">Painting a cut.</span>
+              <button id="btnFinishBrush" class="accent" type="button">Finish cut</button>
+            </div>
+            <div class="canvas-host checker">
+              <canvas id="cutCanvas" class="tool-rect" tabindex="0"></canvas>
+            </div>
+            <p class="muted tiny canvas-help">Drag to draw. Edit moves a cut, or pulls its handles to change the box. Ctrl-drag draws a new rectangle or oval on top of one. Shift locks a square or a circle. Wheel zooms. Right-drag or Space pans. [ and ] change the brush size.</p>
+          </div>
+          <aside class="side-card">
+            <div class="card-head">
+              <h3>Cuts</h3>
+              <span id="cutStats" class="muted">0 px</span>
+            </div>
+            <div class="tool-grid">
+              <button type="button" class="tool-btn" data-tool="edit">Edit (E)</button>
+              <button type="button" class="tool-btn active" data-tool="rect">Rectangle (R)</button>
+              <button type="button" class="tool-btn" data-tool="oval">Oval (O)</button>
+              <button type="button" class="tool-btn" data-tool="brush">Brush (B)</button>
+              <button type="button" class="tool-btn" data-tool="pan">Pan (P)</button>
+              <button id="btnClearCuts" type="button">Clear cuts</button>
+            </div>
+            <div class="toolbar-row">
+              <button id="btnUndo" type="button">Undo</button>
+              <button id="btnRedo" type="button">Redo</button>
+            </div>
+            <ul id="cutList" class="file-list compact"></ul>
+            <div id="inspectorEmpty" class="muted tiny">Select a cut to move it, resize it, or change how much it catches.</div>
+            <div id="inspectorBody" class="inspector-block hidden">
+              <h3 id="inspectorTitle">Cut</h3>
+              <p id="inspectorMeta" class="muted tiny"></p>
+              <div id="boxFields" class="field-grid">
+                <label class="stack-field">X
+                  <input id="fieldX" type="number" step="1" autocomplete="off">
+                </label>
+                <label class="stack-field">Y
+                  <input id="fieldY" type="number" step="1" autocomplete="off">
+                </label>
+                <label class="stack-field">Width
+                  <input id="fieldW" type="number" step="1" min="1" autocomplete="off">
+                </label>
+                <label class="stack-field">Height
+                  <input id="fieldH" type="number" step="1" min="1" autocomplete="off">
+                </label>
+              </div>
+              <div id="brushFields" class="hidden">
+                <div class="field-grid">
+                  <label class="stack-field">Move X
+                    <input id="fieldDx" type="number" step="1" autocomplete="off">
+                  </label>
+                  <label class="stack-field">Move Y
+                    <input id="fieldDy" type="number" step="1" autocomplete="off">
+                  </label>
+                </div>
+                <div class="toolbar-row">
+                  <button id="btnBrushAdd" type="button">Add paint</button>
+                  <button id="btnBrushErase" type="button">Erase paint</button>
+                </div>
+                <p class="muted tiny">Add or erase changes this brush cut. Finish cut closes it. Alt erases while a stroke is drawn.</p>
+              </div>
+              <label class="stack-field">Catch (px)
+                <input id="fieldCatch" type="number" step="1" min="-256" max="256" value="2" autocomplete="off">
+              </label>
+              <div class="metric-group catch-row">
+                <button id="btnCatchDown" type="button" title="Catch less">-</button>
+                <input id="catchRange" type="range" min="-256" max="256" value="2" aria-label="Catch in pixels">
+                <button id="btnCatchUp" type="button" title="Catch more">+</button>
+              </div>
+              <p class="muted tiny">New cuts start at 2, so the parts put back meet the edited picture without an empty edge. Positive grows the cut further. Negative shrinks it. The shape you drew stays, so you can change this later.</p>
+              <button id="btnDeleteCut" type="button">Delete cut</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="stepSave" class="step-panel" data-step="savecut">
+        <div class="panel-copy">
+          <h2>Save the cut image</h2>
+          <p>Checkerboard means those pixels are gone. They are not hidden in the file. A second PNG, ending in <strong>_CutParts</strong>, keeps them so they can be put back. Upload only the cut image.</p>
+        </div>
+        <div class="stage-layout">
+          <div class="canvas-card">
+            <div class="canvas-toolbar">
+              <button id="btnSaveFit" type="button">Fit</button>
+              <span id="saveZoom" class="pill">100%</span>
+              <span id="saveStats" class="muted">Nothing is marked for cutting</span>
+            </div>
+            <div class="canvas-host checker">
+              <canvas id="saveCanvas" tabindex="0"></canvas>
+            </div>
+            <p class="muted tiny canvas-help">Drag to pan. Mouse wheel zooms. Fit frames the picture.</p>
+          </div>
+          <aside class="side-card">
+            <h3>Cut image</h3>
+            <p class="muted tiny">PNG or WebP, so the holes can stay empty. A JPEG source is saved as PNG. The suggested name ends in _Cut.</p>
+            <p><strong id="saveCutName">_Cut.png</strong></p>
+            <h3>Cut parts</h3>
+            <p class="muted tiny">Written beside the cut image. This file still contains the removed picture. Do not upload it.</p>
+            <p><strong id="savePartsName">_CutParts.png</strong></p>
+            <p id="saveNote" class="note"></p>
+            <button id="btnSaveCut" class="accent" type="button">Save cut image…</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="stepReadd" class="step-panel" data-step="readd">
+        <div class="panel-copy">
+          <h2>Re-add the edited cut image</h2>
+          <p>Load the picture that came back. It has to be the same width and height, and the framing has to stay where it was. The original cut pixels are placed on top, in the same place.</p>
+        </div>
+        <div class="stage-layout">
+          <div class="canvas-card">
+            <div class="canvas-toolbar">
+              <button id="btnReaddFit" type="button">Fit</button>
+              <span id="readdZoom" class="pill">100%</span>
+              <label class="check-line"><input id="showRestored" type="checkbox" checked> Show restored parts</label>
+            </div>
+            <div class="canvas-host checker">
+              <canvas id="readdCanvas" tabindex="0"></canvas>
+            </div>
+            <p class="muted tiny canvas-help">Drag to pan. Mouse wheel zooms. Uncheck “Show restored parts” to see the edited picture alone.</p>
+          </div>
+          <aside class="side-card">
+            <h3>Edited picture</h3>
+            <p class="muted tiny">The file returned by the cloud editor. PNG, JPG, JPEG, or WebP. Same pixel size as the original.</p>
+            <div class="toolbar-row">
+              <button id="btnPickEdited" class="accent" type="button">Choose edited picture</button>
+            </div>
+            <p><strong id="editedName">None loaded</strong></p>
+            <p id="readdMeta" class="muted tiny"></p>
+            <h3>Cut parts</h3>
+            <p class="muted tiny">This session’s cuts are used automatically. After a restart, load the _CutParts.png that was saved beside the cut image.</p>
+            <div class="toolbar-row">
+              <button id="btnPickParts" type="button">Load cut parts…</button>
+              <button id="btnUseDrawn" type="button">Use drawn cuts</button>
+            </div>
+            <p><strong id="partsName">Using cuts from this session</strong></p>
+            <p id="readdNote" class="note"></p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="stepFinal" class="step-panel" data-step="final">
+        <div class="panel-copy">
+          <h2>Save the final image</h2>
+          <p>The edited picture, with the original cut pixels put back on top. The suggested name ends in _Final. PNG and WebP are lossless. JPEG is high quality.</p>
+        </div>
+        <div class="stage-layout">
+          <div class="canvas-card">
+            <div class="canvas-toolbar">
+              <button id="btnFinalFit" type="button">Fit</button>
+              <span id="finalZoom" class="pill">100%</span>
+              <span class="muted">Original cut pixels are on top of the edited picture</span>
+            </div>
+            <div class="canvas-host checker">
+              <canvas id="finalCanvas" tabindex="0"></canvas>
+            </div>
+            <p class="muted tiny canvas-help">Drag to pan. Mouse wheel zooms. Fit frames the picture.</p>
+          </div>
+          <aside class="side-card">
+            <h3>Final image</h3>
+            <p class="muted tiny">You can change the folder, the file name, and PNG, WebP, or JPEG in the save window.</p>
+            <p><strong id="finalName">_Final.png</strong></p>
+            <p id="finalNote" class="note"></p>
+            <button id="btnSaveFinal" class="accent" type="button">Save final image…</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <p id="statusText" class="muted">Choose a PNG, JPG, JPEG, or WebP picture to begin.</p>
+      <div class="nav-actions">
+        <button id="btnBack" type="button" disabled>Back</button>
+        <button id="btnNext" class="accent" type="button" disabled>Next</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="loading" class="loading hidden"><span id="loadingText">Working…</span></div>
+
+  <script src="./cuts.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

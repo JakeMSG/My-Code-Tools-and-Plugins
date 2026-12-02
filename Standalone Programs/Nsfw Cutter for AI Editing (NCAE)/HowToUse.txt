@@ -1,0 +1,331 @@
+Nsfw Cutter for AI Editing - v1.0
+How to use
+
+This program cuts regions out of one picture so the rest can be edited
+by a cloud AI, then puts those regions back in the same place.
+
+You choose a PNG, JPG, JPEG, or WebP picture, mark the parts to remove,
+and save a cut image. The holes in that file are empty. The removed
+pixels are not left behind in the file. A second file, ending in
+_CutParts.png, keeps those pixels. You upload only the cut image.
+
+When the edited picture comes back, load it here. It must be the same
+width and height, and the framing must not have moved. The program
+puts the original cut pixels on top, then you save the final picture.
+
+The picture you opened is not changed. Every save writes a new file.
+
+
+==================================================
+Starting the program
+==================================================
+
+- Double-click "Nsfw Cutter for AI Editing - v1.0.bat" in this folder.
+- The first launch needs internet. It checks for Node.js 18+. If this PC
+  does not have it, a portable Node.js is downloaded into runtime\node.
+- After Node.js is ready, missing program files are downloaded into
+  node_modules (Electron and the picture libraries), then the desktop
+  window opens.
+- Later launches skip those downloads if the files are already there.
+- If a first launch failed, delete the node_modules folder (you can keep
+  runtime) and run the .bat again.
+- The window title is: Nsfw Cutter for AI Editing - v1.0
+
+You can also run "npm install" then "npm start" if you already have
+Node.js 18+ and want to skip the launcher.
+
+
+==================================================
+Steps
+==================================================
+
+The top bar is always available. Click a previous step to go back, or
+use Back / Next.
+
+  1. Choose     - choose the picture to edit
+  2. Cut NSFW   - mark the regions to remove
+  3. Save cut   - write the cut image and the parts file
+  4. Re-add     - load the edited picture and put the cut pixels back
+  5. Save final - write the combined picture
+
+"Start Over" clears the session after you confirm. Files already saved
+stay on disk.
+
+Keep this window open while the cloud editor works. The cuts live in
+the session. If the window is closed, the _CutParts.png file can still
+put the pixels back. See "If the program was closed" below.
+
+
+==================================================
+Step 1 - Choose
+==================================================
+
+Choose one picture. PNG, JPG, JPEG, and WebP are accepted.
+
+Ways to open it:
+- Click "Choose picture".
+- Drag and drop one picture onto the window.
+
+The card shows the file name, where it is, and its pixel size. Remove
+clears it from the session. The file on disk stays.
+
+A second picture replaces the first. If you already drew cuts, you are
+asked before they are cleared.
+
+
+==================================================
+Step 2 - Cut NSFW
+==================================================
+
+Faded pixels are the ones that will be removed. The fade is only on
+screen. "Cut opacity" changes how visible those pixels stay here. It
+does not change the saved file.
+
+Each rectangle, oval, or finished brush shape is its own cut. The list
+on the right shows them. Click one to select it.
+
+Tools
+- Edit (E): click a cut to select it, drag inside it to move it, or
+  drag a handle to resize a rectangle or oval. Drag empty space to pan.
+- Rectangle (R): drag out a rectangle. The next drag inside that
+  rectangle moves it. Drag a handle to resize it. Ctrl-drag starts
+  another rectangle on top of the selected one.
+- Oval (O): same as Rectangle, with an oval. Shift locks a circle
+  while you drag, the same way Shift locks a square for a rectangle.
+- Brush (B): paint with the mouse. Keep painting. Every stroke stays
+  in the same cut until you press "Finish cut" or Enter. Then it is a
+  finished cut. Start the brush again for another one. Selecting a
+  different cut also finishes the one that is still open.
+- Pan (P): drag to move the view. Space, the right mouse button, and
+  the middle mouse button also pan, without changing the tool.
+
+Brush size is the diameter in pixels, from 1 to 512. It starts at 48.
+The box is shown while Brush is the tool, or while a brush cut is
+selected. - and + change it by 1. [ shrinks it. ] grows it. Hold Shift
+with [ or ] to change it by 10. You can also type a number and press
+Enter.
+
+Alt while painting erases from the open brush cut. "Erase paint" on a
+finished brush cut reopens it and removes paint. "Add paint" reopens
+it and adds paint. "Finish cut" closes it again. An empty brush cut
+is discarded when you finish it.
+
+Edit a cut
+- Move: drag it, or use the arrow keys. Arrow keys move 1 pixel.
+  Hold Shift for 10 pixels. A brush cut moves as a whole.
+- Rectangle and oval: drag the handles, or type X, Y, Width, and
+  Height. Shift while resizing a corner locks a square or a circle.
+- Catch: extra pixels around the boundary. A new cut starts at 2.
+  That overlap covers the seam, so the parts put back do not leave a
+  dark or empty line against the edited picture. Positive grows the
+  cut further. Negative shrinks it. The shape you drew is kept, so
+  Catch can be changed later. The range is -256 to 256. The dashed
+  line is the grown or shrunk boundary. The solid line is the shape
+  you drew.
+- Delete: the Delete button, or the Delete key. Undo brings it back.
+- Clear cuts removes every cut. The picture stays.
+
+Undo and Redo
+- Undo: Ctrl+Z, or the Undo button
+- Redo: Ctrl+Y, or Ctrl+Shift+Z, or the Redo button
+- Escape cancels the drag that is in progress.
+
+View
+- Mouse wheel zooms toward the pointer.
+- Fit frames the picture.
+- The readout on the right is the pixel under the pointer, and whether
+  that pixel is marked "cut" or "keep".
+
+
+==================================================
+Step 3 - Save the cut image
+==================================================
+
+The preview is the file you will get. Checkerboard means the pixel is
+gone. Those pixels are cleared, including the color, so the cut file
+does not still contain the removed picture.
+
+"Save cut image…" opens a save window.
+
+- The suggested name is the picture name plus _Cut.
+- PNG and WebP can be chosen in that window. Both keep the holes empty.
+  WebP saved here is lossless.
+- JPEG cannot keep a hole, so it is not offered. A JPG or JPEG source
+  is saved as PNG unless you choose WebP.
+- You can change the folder and the file name.
+- If the file already exists, you are asked before it is replaced.
+
+A second file is written next to it. Its name ends in _CutParts.png.
+Example:
+
+  Stand_C01_01.png
+    Stand_C01_01_Cut.png
+    Stand_C01_01_CutParts.png
+
+  Stand_C01_01.webp
+    Stand_C01_01_Cut.webp
+    Stand_C01_01_CutParts.png
+
+  Stand_C01_01.jpg
+    Stand_C01_01_Cut.png
+    Stand_C01_01_CutParts.png
+
+Upload the cut image only. Do not upload the _CutParts file. That file
+is the removed picture, stored so it can be put back.
+
+If you change the cuts after saving, save again. The note on this step
+says when the drawing and the saved file no longer match.
+
+A picture with no marked pixels cannot be saved. Go back and draw a cut.
+Cuts that Catch has shrunk away to nothing are not in the file.
+
+Explorer opens on the saved cut image.
+
+
+==================================================
+Step 4 - Re-add the edited cut image
+==================================================
+
+Load the picture that came back from the cloud editor.
+
+- Click "Choose edited picture", or drop it on this step.
+- It must be the same width and height as the original. A different
+  size is rejected. This program does not scale or crop it.
+- The framing has to be the same. If the editor shifted the whole
+  picture, the restored parts will not land on the right place.
+- If a service changes the size, resize the result back to the original
+  pixel size without cropping, then load it here.
+
+The original cut pixels are placed on top of that picture, in the same
+coordinates. Pixels the editor changed outside the cuts stay as the
+editor left them. Anything the editor painted inside a hole is covered
+by the original pixels.
+
+"Show restored parts" is on by default. Turn it off to see the edited
+picture by itself.
+
+The cuts from this session are used. You do not have to load the parts
+file while this window stays open.
+
+If you closed the program, see the next section.
+
+"Use drawn cuts" leaves a loaded parts file and goes back to the cuts
+drawn in this session.
+
+Drag to pan. Mouse wheel zooms. Fit frames the picture.
+
+
+==================================================
+If the program was closed
+==================================================
+
+The _CutParts.png file is the backup of the removed pixels.
+
+1. Open the program and choose the same original picture.
+   Choosing it sets the pixel size. You do not have to redraw the cuts.
+2. Go to Re-add. Next can be used once a picture is chosen.
+3. Load the edited picture.
+4. Click "Load cut parts…" and choose the _CutParts.png file, or drop
+   that file on this step.
+5. The parts are placed on top of the edited picture.
+6. Save the final image.
+
+The parts file has to be the same width and height as the original.
+If its name does not contain CutParts, you are asked before it is used.
+Do not load the cut image itself as the parts file. The cut image is
+the one with the holes. The parts file is the one with the removed
+pixels.
+
+
+==================================================
+Step 5 - Save the final image
+==================================================
+
+The preview is the edited picture with the original cut pixels on top.
+
+"Save final image…" opens a save window.
+
+- The suggested name is the picture name plus _Final, with the original
+  extension. A JPEG source suggests .jpg. You can switch to PNG or WebP.
+- PNG and WebP saved here are lossless.
+- JPEG is saved at high quality. JPEG cannot keep a transparent pixel,
+  so any empty pixel is filled with white. The pictures this program
+  writes are normally covered, so that fill is only for pixels that
+  were already empty.
+- If the file already exists, you are asked before it is replaced.
+- Explorer opens on the saved file.
+
+You can go back, change the cuts or load a different edited picture,
+and save again.
+
+
+==================================================
+What to send to the cloud editor
+==================================================
+
+Send the cut image (the name ends in _Cut). Do not send the original,
+and do not send the _CutParts file.
+
+Ask the editor to keep the same pixel size and the same framing. The
+holes can be filled by the editor. Those filled pixels are covered
+when the original parts are put back.
+
+Some editors reject a picture that contains transparency, or they
+flatten the holes to black or white. Black or white in a hole is fine.
+The hole is covered later. If an editor refuses the file, the usual
+cause is the transparent holes, and that editor cannot be used with
+this cut file.
+
+
+==================================================
+Keyboard and mouse
+==================================================
+
+Choose
+- Choose picture, or drop one PNG, JPG, JPEG, or WebP
+
+Cut NSFW
+- E: Edit
+- R: Rectangle
+- O: Oval
+- B: Brush
+- P: Pan
+- Shift while dragging: square or circle
+- Ctrl-drag: new rectangle or oval on top of the selected one
+- Enter: finish the open brush cut
+- Alt while painting: erase from the open brush cut
+- [ / ]: brush size by 1 (Shift: 10)
+- Arrow keys: move the selected cut by 1 pixel (Shift: 10)
+- Delete: delete the selected cut
+- Escape: cancel the drag in progress
+- Mouse wheel: zoom
+- Space, right-drag, or middle-drag: pan
+- Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo
+
+Save cut, Re-add, and Save final
+- Drag: pan
+- Mouse wheel: zoom
+- Fit: frame the picture
+
+Anywhere
+- Start Over: reset the session after confirm
+
+
+==================================================
+Files in this folder
+==================================================
+
+- Nsfw Cutter for AI Editing - v1.0.bat   launcher
+- HowToUse.txt                             this file
+- package.json                             Node / Electron package
+- tools\ensure-runtime.ps1                 first-launch Node.js and files
+- electron\                                desktop window and dialogs
+- public\                                  the program UI
+- src\imageio.js                           PNG, WebP, and JPEG writing
+- src\webp.js                              lossless WebP writing
+- test\cuts.test.js                        checks the cut and restore math
+
+Created on first launch (not required when sharing the program):
+
+- node_modules\     downloaded program libraries
+- runtime\          portable Node.js, only if this PC lacked Node.js 18+
